@@ -3242,25 +3242,11 @@ function subscribeRealtime() {
 
 
 
-/* ALTERAÇÕES DE AUTENTICAÇÃO */
-
-
-
-supabase.auth.onAuthStateChange((event, session) => {
-
-  if (event === 'SIGNED_OUT' || !session) {
-
-    showLogin();
-
-  }
-
-});
-
-
-
 /* INICIALIZAÇÃO · ACESSO PÚBLICO */
 
 // Esta cópia é somente para consulta. Não autentica usuários e não habilita gestão.
+// Não registramos o listener de autenticação nesta versão pública, pois ele
+// redirecionaria visitantes sem sessão para a tela de login.
 currentUser = null;
 currentProfile = { role: 'public', full_name: 'Visitante' };
 loginScreen.classList.add('hidden');
@@ -3269,8 +3255,12 @@ portal.classList.add('portal-preparing');
 document.getElementById('admin-home-card')?.classList.add('hidden');
 document.getElementById('admin-area')?.classList.add('hidden');
 openPortalView('home-view');
-await loadAllData();
+
+// A abertura começa imediatamente; os dados são carregados em paralelo.
 playKizunaIntro();
+loadAllData().catch(error => {
+  console.error('Erro ao carregar os dados públicos do Portal Kizuna:', error);
+});
 
 
 
